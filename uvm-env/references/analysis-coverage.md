@@ -151,7 +151,7 @@ class bus_metric extends uvm_subscriber #(bus_seq_item);
 endclass
 ```
 
-指标不参与 pass/fail，除非 [vplan](vplan.md) 明确规定了性能门限（那就写成断言或 check\_phase 判定，而不是"看一眼日志"）。
+指标不参与 pass/fail，除非 [vplan](vplan.md) 的 `测试步骤` 期望结果写了性能门限（那就写成断言或 check\_phase 判定，而不是"看一眼日志"）。
 
 ---
 
@@ -202,7 +202,7 @@ endclass
 - **显式 **`sample()`，不要 `covergroup ... @(posedge clk)` + `iff(valid)`。后者每拍都采样（即使无效），既浪费又语义误导。
 - **bins 要设计**，不要指望 auto bins：8 bit coverpoint 默认就是 256 bin，cross 直接 65536。用有意义的分段（zero / min\_zone / max / medium）把 bin 数压到几十，既快又好读。
 - **cross 要裁剪**：`cross` 前先想清楚哪些组合无意义，用 `binsof() intersect` 排除。
-- 每个 coverpoint 注释里写 **spec 条款号 / **[vplan](vplan.md)** 的 **`ID`。
+- 每个 coverpoint 注释里写 **[vplan](vplan.md)** 的 **`用例名称`。
 - **覆盖率数字必须配 waiver 表**：未覆盖 bin 逐条写理由 + owner + date。没有 waiver 的 100% 与没有覆盖率报告一样不可采信。
 - 覆盖率目标来自 [vplan](vplan.md)，不是"跑到 100%"——100% 的覆盖模型也可能是错的。
 

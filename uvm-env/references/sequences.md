@@ -91,12 +91,12 @@ class bus_write_seq extends uvm_sequence #(bus_seq_item);
       finish_item(req);                             // 送到 driver，等 item_done
     end
   endtask
-  // 对应 vplan: AXI-WR-04 "连续 8 笔单拍写"
+  // 对应 vplan 用例名称: pcie_hot_reset_close_die
 endclass
 ```
 
 - `randomize()` 返回值**必须检查**：返回 0 说明约束冲突，报错退出，不要继续发默认值。
-- 每个 sequence 类注释里标 [vplan](vplan.md)** 的 **`ID`** / spec 条款号**，否则覆盖率无法追溯，孤儿（有 sequence 无 case 认领）也无从发现。
+- 每个 sequence 类注释里标 [vplan](vplan.md)** 的 **`用例名称`，否则覆盖率无法追溯，孤儿（有 sequence 无 case 认领）也无从发现。
 - 需要响应时：`finish_item(req); get_response(rsp);`（双向 use model）。
 - 需要覆写行为：`bus_write_seq::type_id::set_type_override(...)` 或 **继承 + 改 constraint**，不要改原类。
 

@@ -66,13 +66,13 @@
    评审通过但结论是设计问题，或无需改代码、也无需再跑：不进入仿真，直接到第 6 步。
 
 6. **评审不通过，或仿真通过后，由 Manager 判断是否满足任务目标。**  
-   判定只引用已有证据：`[static]`、`[build]`、`[sim]`、`[cov]`、`[regress]`、vplan 行状态、waiver。  
-   `STALE` 行即使回归全绿，也不得判目标达成。  
+   判定只引用已有证据：`[static]`、`[build]`、`[sim]`、`[cov]`、`[regress]`、vplan 行的结果列、waiver。  
+   spec 已变但尚未再次 `CASELIST_APPROVED` 的行，即使回归全绿，也不得判目标达成。  
    `TOOL=none`、case 未跑、覆盖率未生成时，必须写「没有」，不得判通过。
 
 7. **若还需补充验证，Spec Analyzer 做规格分析，Case Engineer 做用例开发，再回到自动协作。**  
-   Spec Analyzer 只对照已批准 spec 与当前 vplan，指出缺口、`STALE` 和规格疑问，不改 spec，不起草清单。  
-   新 case 必须再次得到调用方的 `CASELIST_APPROVED`，并按 `vplan.md` §9 做变更传播。本 skill 不自行补这次批准。批准之前，Case Engineer 不得实现。  
+   Spec Analyzer 只对照已批准 spec 与当前 vplan，指出缺口、未重批的过期行和规格疑问，不改 spec，不起草清单。  
+   新 case 必须再次得到调用方的 `CASELIST_APPROVED`，并按 `vplan.md` §8 做变更传播。本 skill 不自行补这次批准。批准之前，Case Engineer 不得实现。  
    Case Engineer 只实现已批准项。改完环境后、再次进入 EDA 前，仍跑 `uvm_review.py`。
 
 8. **停止并出报告。**  

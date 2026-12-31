@@ -42,17 +42,17 @@ description: "Use for IP-level, subassembly or SoC verification environments bui
 
 ## 六步工作流
 
-**输入是三个冻结基线**：已 **`SPEC_APPROVED`** 的 spec + 已 **`CASELIST_APPROVED`/`FROZEN`** 的 verify_caselist（vplan）+ design-intent（`实现路径` 列来源）。  
-vplan **不得**在 `SPEC_APPROVED` 之前起草；顺序见 [vplan.md](references/vplan.md) §1。**本 skill 不自行决定有哪些 case**，也不自行补 `CASELIST_APPROVED`——把每一行落成 test / sequence / coverpoint，并对孤儿负责（[vplan.md](references/vplan.md) §6）。调用方已经给出的冻结清单直接沿用；没给出则停下来向调用方要，不默认已经批准。清单未冻结就写激励 = 让 API 反定义验证目标；`实现路径` 缺失时跑绿的可能是老路径。
+**输入是三个冻结基线**：已 **`SPEC_APPROVED`** 的 spec + 已 **`CASELIST_APPROVED`/`FROZEN`** 的 verify_caselist（vplan）+ design-intent。  
+vplan **不得**在 `SPEC_APPROVED` 之前起草；顺序见 [vplan.md](references/vplan.md) §1。清单列以 [vplan.md](references/vplan.md) §2 为准：`模块`、`子模块`、`用例名称`、`用例描述`、`测试步骤`、`测试类型`、`测试代码`、`测试环境`、`硅前测试`（`SV0`–`SV3`）、`ASIC测试`、`完成时间`、一列表头空白列、`硅前用例`、`硅后用例`、`BU用例`、`owner`。**本 skill 不自行决定有哪些 case**，也不自行补 `CASELIST_APPROVED`——把每一行落成 test / sequence / coverpoint，并对孤儿负责（[vplan.md](references/vplan.md) §5）。调用方已经给出的冻结清单直接沿用；没给出则停下来向调用方要，不默认已经批准。清单未冻结就写激励 = 让 API 反定义验证目标。
 
 | 步 | 动作 | 交付物 | 详 |
 | --- | --- | --- | --- |
 | 1 定架构 | 沿用调用方已给出的单/双顶层、块级 or 集成级、agent 主被动、DUT 连接方式（虚接口 / 抽象-具体类）；未给出则停下来问调用方 | 一张层次图 + 连接表 | `architecture.md` |
 | 2 建骨架 | 一类一文件 → `*_pkg.sv` 聚合 → item/cfg/driver/monitor/agent/env/test | 可编译的空环境（能跑通 build/connect） | `components.md`、`templates/` |
 | 3 写激励 | 定 use model（单向/双向/流水/乱序）→ 虚 sequence 协调 → 仲裁与 lock 策略 → 与 vplan 双向映射 | sequence 族 + 无孤儿的映射 | `sequences.md`、`vplan.md` |
-| 4 建检查 | predictor + comparator + coverage 绑定 vplan 的 `覆盖点` 列（spec 检查点的投影） | scoreboard + covergroup | `analysis-coverage.md` |
+| 4 建检查 | predictor + comparator + coverage 对照 vplan 行的 `测试步骤` 期望结果 | scoreboard + covergroup | `analysis-coverage.md` |
 | 5 收口 | objection 与超时、RAL 一致性 | 可正常结束的 case | `end-of-test.md`、`ral.md` |
-| 6 跑与收证 | 编译 → elaborate → 单 case → 覆盖率 → 回归（多 test × 多 seed，test 取自 vplan 的 `入回归` 列）→ vplan 对账 | case 日志 + 覆盖率报告 + waiver 表 + 回归汇总 + vplan 状态更新 | `run-and-evidence.md`、`vplan.md`、`scripts/uvm_run.py` |
+| 6 跑与收证 | 编译 → elaborate → 单 case → 覆盖率 → 回归（多 test × 多 seed，test 取自 vplan 中 `硅前用例` 为 `Yes` 的行）→ 按 `用例名称` 回填结果列 | case 日志 + 覆盖率报告 + waiver 表 + 回归汇总 + vplan 结果回填 | `run-and-evidence.md`、`vplan.md`、`scripts/uvm_run.py` |
 
 ## DV 任务闭环
 
@@ -166,7 +166,7 @@ python <skill>/scripts/uvm_run.py regress --cmd "<仿真命令>" --tests smoke,r
 | [references/coding-guidelines.md](references/coding-guidelines.md) | Do's/Don'ts、SV 规范、宏成本收益、性能规范 |
 | [references/anti-patterns.md](references/anti-patterns.md) | 反模式全表 + 评审清单（可直接当 checklist 用） |
 | [templates/](templates) | `bus_if` / `tb_top_dual` / `bus_pkg` / item / cfg / driver / monitor / agent / seq / vseq / scoreboard / env / test / RAL adapter / coverage |
-| [references/vplan.md](references/vplan.md) | **vplan（用例清单）**：产出时机与 `spec_rev` 锚定、列定义、六层级分类、行粒度、pass 判据三段式、双向映射与孤儿、`STALE` / `RETIRED` 规则 |
+| [references/vplan.md](references/vplan.md) | **vplan（用例清单）**：产出时机与 `spec_rev` 锚定、确认表的列定义、测试步骤三段、结果列、双向映射与孤儿、变更传播 |
 | [references/run-and-evidence.md](references/run-and-evidence.md) | **运行与证据**：六步运行环、UVM 判据、失败分类、覆盖率与 waiver、回归矩阵、反模式 |
 | [scripts/uvm_review.py](scripts/uvm_review.py) | 静态扫描环境代码命中上述反模式（`--strict` 有命中即非零退出） |
 | [scripts/uvm_run.py](scripts/uvm_run.py) | **运行驱动**：`build` / `run` / `check` / `regress`；按 UVM report summary 判定，不依赖哨兵字符串 |
