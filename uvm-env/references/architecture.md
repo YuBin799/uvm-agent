@@ -129,7 +129,7 @@ endmodule
 | 定义清晰 API | 换平台只换实现 | BFM 的方法集固定成 abstract class / interface task |
 | SV↔SystemC 互通 | 混合语言环境 | UVMC；转换层与 command API 单独封装，不散落在业务代码里 |
 
-**判断**：如果项目三年内可能上 emulation/Palladium/Zebu，现在就把 driver 写成 proxy+BFM 两段；否则单段 driver 更简单。这是架构决策，属于 SKILL.md 的决策门。
+**判断**：如果项目三年内可能上 emulation/Palladium/Zebu，现在就把 driver 写成 proxy+BFM 两段；否则单段 driver 更简单。这是架构决策，属于 SKILL.md 的决策门。调用方已给出要不要 emulation/加速，或已指定单段还是 proxy+BFM，则沿用；未给出则停下来问调用方。
 
 ---
 

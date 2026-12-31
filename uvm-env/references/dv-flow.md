@@ -1,6 +1,6 @@
 # DV 任务闭环（dv-flow）
 
-本文件是 `uvm-env` 的外层编排。它规定验证工程师授权之后，任务如何在角色之间流转。
+本文件是 `uvm-env` 的外层编排。它规定调用方授权之后，任务如何在角色之间流转。调用方可以是人，也可以是上层 agent。
 六条铁律、六步工作流、vplan 冻结和 UVM 判据仍然有效；本流程不改那些纪律。
 
 本 skill 没有独立的流程脚本，也没有 hook。门禁靠本文件、角色文档和任务目录里的记录执行。
@@ -10,7 +10,7 @@
 
 同时满足下面三条，才进入本闭环：
 
-1. 验证工程师已经提交需求、测试目标和授权范围，记录在任务目录的 `intake.md`。
+1. 调用方已经提交需求、测试目标和授权范围，记录在任务目录的 `intake.md`。已经给出的授权直接沿用；没给出则停下来向调用方要，不默认已经批准。
 2. 调用方加载了本 skill，并按本文执行。
 3. 任务属于 IP 级及以上的 UVM 环境。模块级 directed tb 仍走 `hdl-verify`。
 
@@ -19,7 +19,7 @@
 授权范围至少写明：
 
 - 本次允许改什么：只分析，或允许改验证环境。
-- 迭代上限。未写时按 **2**。验证工程师可以改这个数。
+- 迭代上限。未写时按 **2**。调用方可以改这个数。
 - 是否允许新增 case。未写时视为不允许。
 - 记录目录。未写时用 `build/uvm/dv/<task-id>/`。
 
@@ -29,13 +29,13 @@
 
 | 文件 | 谁写 | 模板 |
 | --- | --- | --- |
-| `intake.md` | 验证工程师 | `templates/dv-intake.md` |
+| `intake.md` | 调用方 | `templates/dv-intake.md` |
 | `plan.md` | DV Manager | 角色文档规定的字段，无单独模板 |
 | `debug.md` | Debug Engineer | `templates/dv-debug-record.md` |
 | `review.md` | Review Engineer | `templates/dv-review-record.md` |
 | `decision.md` | DV Manager | `templates/dv-manager-decision.md` |
 | `report.md` | DV Manager | `templates/dv-report.md` |
-| `signoff.md` | 验证工程师 | `templates/dv-signoff.md` |
+| `signoff.md` | 调用方 | `templates/dv-signoff.md` |
 
 仿真与编译日志仍写到现有的 `build/uvm/logs/`。任务记录引用这些日志路径，不另造一套判据。
 
@@ -45,8 +45,8 @@
 
 正式边只有下面这些。Manager 在判定里用文字说明下一步，不另增未确认的回边。
 
-1. **验证工程师提出需求、测试目标和授权范围。**  
-   写入 `intake.md`。缺需求、缺目标或缺授权范围时，停在本步。
+1. **调用方提出需求、测试目标和授权范围。**  
+   写入 `intake.md`。缺需求、缺目标或缺授权范围时，停在本步，向调用方要，不默认已经批准。
 
 2. **DV Manager 理解需求、拆解任务、制定执行计划。**  
    写入 `plan.md`。计划必须指向已有的冻结基线：已 `SPEC_APPROVED` 的 spec、已 `CASELIST_APPROVED`/`FROZEN` 的 vplan、design-intent。基线缺失时只记缺口并停止，不自行发明 case 清单。
@@ -72,7 +72,7 @@
 
 7. **若还需补充验证，Spec Analyzer 做规格分析，Case Engineer 做用例开发，再回到自动协作。**  
    Spec Analyzer 只对照已批准 spec 与当前 vplan，指出缺口、`STALE` 和规格疑问，不改 spec，不起草清单。  
-   新 case 必须再次得到验证工程师的 `CASELIST_APPROVED`，并按 `vplan.md` §9 做变更传播。批准之前，Case Engineer 不得实现。  
+   新 case 必须再次得到调用方的 `CASELIST_APPROVED`，并按 `vplan.md` §9 做变更传播。本 skill 不自行补这次批准。批准之前，Case Engineer 不得实现。  
    Case Engineer 只实现已批准项。改完环境后、再次进入 EDA 前，仍跑 `uvm_review.py`。
 
 8. **停止并出报告。**  
@@ -83,10 +83,10 @@
    - 无法继续，包括无工具、命令未配置、无法复现且授权不允许继续。  
    报告不是签核。
 
-9. **验证工程师确认结果并最终签核。**  
-   验证工程师填写 `signoff.md`。DV Manager 和 Review Engineer 都不能代签。  
+9. **调用方确认结果并最终签核。**  
+   调用方填写 `signoff.md`。本 skill、DV Manager 和 Review Engineer 都不能代签，也不自行补签核。缺签核时停下来向调用方要。  
    `TOOL=none` 只能签「无法继续」，不能签核为通过。  
-   若该任务本身处在 `writing-hdl` 流程中，把这份签核记录交给该流程的完成门。本 skill 不复制 `writing-hdl` 的 decision gate。
+   若该任务本身处在 `writing-hdl` 流程中，把这份签核记录交给该流程的完成门。
 
 ## 4. 迭代怎么计数
 
@@ -117,12 +117,12 @@ DV 闭环决定何时调用其中哪一步。
 | Case Engineer | [roles/case-engineer.md](roles/case-engineer.md) |
 | EDA Tools | [roles/eda-tools.md](roles/eda-tools.md) |
 
-验证工程师是人工角色，不写成可代行的执行文档。单次执行时，其余角色是同一代理的分步身份。独立评审靠「先有 `debug.md`，再另写 `review.md`」保证，不假设第二名真人。
+需求授权、清单批准和最终签核由调用方给出。调用方可以是人，也可以是上层 agent。本 skill 及其角色不自行补这些批准；缺则停下来向调用方要，不默认已经批准。单次执行时，其余角色是同一代理的分步身份。独立评审靠「先有 `debug.md`，再另写 `review.md`」保证，不假设第二名真人。
 
 ## 7. 明确不做
 
 - 不引入外部插件、hook、`.rat` 状态目录或新的流程脚本。
 - 不使用 sequence library、`default_sequence`、`config_db` 通配 scope、单顶层默认值。
-- 不把默认覆盖率百分比写进本流程。覆盖率目标仍由验证工程师按 coverpoint 给出。
+- 不把默认覆盖率百分比写进本流程。覆盖率目标仍由调用方按 coverpoint 给出。已经给出则沿用；没给出则停下来向调用方要。
 - 不用哨兵字符串判定通过。
 - Debug Engineer 不改 RTL，也不把 RTL 行号修复写成已完成根因。确认是 DUT 行为问题时，交给 `hdl-debug`。

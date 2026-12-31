@@ -6,9 +6,9 @@
 
 ## 做
 
-1. 读任务目录中的 `intake.md`。需求、测试目标或授权范围缺失时，停止并退回验证工程师。
+1. 读任务目录中的 `intake.md`。需求、测试目标或授权范围缺失时，停止并向调用方要。调用方可以是人，也可以是上层 agent。不默认已经批准。
 2. 指定 `<task-id>`，写 `plan.md`。计划至少包括：目标、本轮入口、要跑的 vplan 行、迭代上限、记录目录、停止条件。
-3. 基线检查：spec 是否已 `SPEC_APPROVED`，vplan 是否已 `CASELIST_APPROVED`/`FROZEN`，`spec_rev` 是否一致。缺一项就记缺口并停止，不发明 case。
+3. 基线检查：spec 是否已 `SPEC_APPROVED`，vplan 是否已 `CASELIST_APPROVED`/`FROZEN`，`spec_rev` 是否一致。缺一项就记缺口并停止，向调用方要缺失的批准，不发明 case，也不默认已经批准。
 4. 决定本轮入口：  
    - 有失败任务：进入 Debug Engineer。  
    - 无失败任务：按计划进入 Spec Analyzer / Case Engineer，或直接进入 EDA Tools。不空做一轮失败分析。
@@ -17,7 +17,7 @@
 
 ## 不做
 
-- 不代替验证工程师授权或签核。
+- 不代替调用方授权或签核，也不自行补这两项。
 - 不把 `TOOL=none`、未跑的 case、未生成的覆盖率写成通过。
 - 不把 `STALE` 行判成目标达成。
 - 不在评审通过前安排仿真，除非本轮根本没有失败分析，且计划入口是直接跑已有环境。

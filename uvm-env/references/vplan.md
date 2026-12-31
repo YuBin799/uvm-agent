@@ -16,14 +16,14 @@
 | 态 | 何时 | 用途 | 可否改 |
 | --- | --- | --- | --- |
 | `DRAFT` | **`SPEC_APPROVED` 之后**由 `hdl-spec` 起草 | 展开前提/步骤/期望；反查验收互斥；补 `实现路径` | 可改，直到 `CASELIST_APPROVED` |
-| `FROZEN` | 用户 **`CASELIST_APPROVED`**（元数据齐全） | **环境实现的验收基线**，回归矩阵与覆盖率对账的输入 | 改一行即走 §9 变更传播 |
+| `FROZEN` | 调用方 **`CASELIST_APPROVED`**（元数据齐全） | **环境实现的验收基线**，回归矩阵与覆盖率对账的输入 | 改一行即走 §9 变更传播 |
 
 | 项 | 规定 |
 | --- | --- |
 | 输入 | **已 `SPEC_APPROVED` 的** design-spec + 已接受 F + 冲突全 `CLOSED` + **design-intent**（`实现路径` 列来源）。spec 未批不得起稿 |
-| 产出者 | `hdl-spec` 在 `SPEC_APPROVED` 后出 `DRAFT`；用户 `CASELIST_APPROVED` 时转 `FROZEN`；`uvm-env` 只消费，**不自行决定有哪些 case**。DV 闭环里的 Spec Analyzer 只对照规格和清单、指出缺口，不接管 `hdl-spec` 的起草 |
+| 产出者 | `hdl-spec` 在 `SPEC_APPROVED` 后出 `DRAFT`；调用方 `CASELIST_APPROVED` 时转 `FROZEN`。调用方可以是人，也可以是上层 agent。调用方已经给出的批准直接沿用；没给出则停下来向调用方要，不默认已经批准。`uvm-env` 只消费，**不自行决定有哪些 case**，也不自行补批准。DV 闭环里的 Spec Analyzer 只对照规格和清单、指出缺口，不接管 `hdl-spec` 的起草 |
 | 冻结点 | `FROZEN` 需元数据齐全 + `spec_rev` 已写 + **每行 `实现路径` 已从 design-intent 填好**。**只有 `FROZEN`/`CASELIST_APPROVED` 才允许写激励**；`DRAFT` 阶段动 sequence，等于让 API 反过来定义验证目标 |
-| 冻结顺序 | 先有已批 design-intent（含路径），再填 `实现路径` 列并请 `CASELIST_APPROVED`。先冻结空列再补 = 改冻结件，禁止 |
+| 冻结顺序 | 先有已批 design-intent（含路径），再填 `实现路径` 列并向调用方要 `CASELIST_APPROVED`。先冻结空列再补 = 改冻结件，禁止 |
 | 存放 | `04_phase_spec_verify-caselist.md`（或项目约定的 vplan 路径）。**不得塞进 spec 正文** |
 | 版本 | 头部记 `spec_rev`（锚定已批准 spec）；`FROZEN` 后每次修订按 §9 传播 |
 
@@ -158,11 +158,11 @@ spec 修订 → vplan 受影响行 → 环境改动面积 → 归口（§8 exten
 
 `实现路径` 列随之进入 diff：条款改了而路径没变，要写明为什么；路径变了则该行 `实现路径` 必须同步改——否则收证时核对的是老路径，新逻辑零覆盖而覆盖率仍给假命中（L2 及以上由 `workflow.md` §9.3 强制要求实现/数据流表 diff）。
 
-DV 闭环里若 Manager 判定需要补充验证，新 case 或改写行必须再次获得用户 `CASELIST_APPROVED`，并按本节传播。批准之前，Case Engineer 不得实现这些行。
+DV 闭环里若 Manager 判定需要补充验证，新 case 或改写行必须再次获得调用方 `CASELIST_APPROVED`，并按本节传播。本 skill 不自行补这次批准。批准之前，Case Engineer 不得实现这些行。
 
 ## 10. 交付视图（七列评审表）
 
-内部基线是给验证工程师用的（含状态、owner、入回归、覆盖点）；评审与交付要的是另一张表：**七列**，单元格内三段。
+内部基线是给调用方用的（含状态、owner、入回归、覆盖点）；评审与交付要的是另一张表：**七列**，单元格内三段。
 
 两者是**一份数据的两个视图**，不是两份清单。导出方向单向：基线 → 交付表；评审意见回头改基线，再重新导出。直接改交付表会造成漂移，漂移之后没人知道哪份是对的。
 

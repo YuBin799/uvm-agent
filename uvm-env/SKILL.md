@@ -8,21 +8,21 @@ description: "Use for IP-level, subassembly or SoC verification environments bui
 一套可直接执行的 UVM 验证环境工程规范，用于**建 / 改 / 审 / 查** UVM 环境。
 
 本 skill 管「**验证环境的设计与实现纪律**」：顶层结构、组件职责、sequence 使用模型、检查机制、结束判据、RAL、覆盖率、编码规范。
-验证工程师授权之后，还可以按 [references/dv-flow.md](references/dv-flow.md) 执行任务闭环。闭环是外层编排，不改上述纪律。
+调用方给出需求、测试目标和授权范围之后，还可以按 [references/dv-flow.md](references/dv-flow.md) 执行任务闭环。调用方可以是人，也可以是上层 agent。闭环是外层编排，不改上述纪律。
 **不管** RTL 编码、综合、仿真器崩溃定位。
 
 ## 路由防护（routing guard）
 
 本 skill 是 `writing-hdl` 流程里的**第六个 specialist**：\*\*IP 级及以上（形态 B）\*\*时，它拥有「环境架构与实现纪律」的全部正文；**模块级默认不走本 skill**（走 `hdl-verify` 的 directed tb 四步环）。
-**decision gates / completion gate 只在 **`writing-hdl`（交接契约见其 `references/uvm-bridge.md`），本 skill 只提选项、给建议，不替用户拍板。验证证据链由本 skill 自己定义，见下文「证据等级」。
+本 skill 的决策门见下文「决策门」。调用方已经给出的决定直接沿用；没给出才停下来问调用方。调用方可以是人，也可以是上层 agent。本 skill 只提选项、给建议，不自行拍板未给出的决定。任务若处在 `writing-hdl` 流程中，完成门仍由该流程处理。验证证据链由本 skill 自己定义，见下文「证据等级」。
 
 | 任务 | 去哪儿 |
 | --- | --- |
 | **新建 RTL / 改接口** | `writing-hdl`，本 skill 不复制它的 decision gate |
-| **DV 任务闭环（已有验证工程师授权）** | 本 skill 的 [references/dv-flow.md](references/dv-flow.md)。需求授权和最终签核由验证工程师完成；任务若处在 `writing-hdl` 流程中，签核记录再交给其完成门 |
-| **需要签核，但没有走 DV 闭环** | `writing-hdl`，本 skill 不复制它的 decision gate |
-| **层级判定（模块级 or IP 级）/ 偏离默认形态** | `writing-hdl` 的 decision-gates，判据见 `uvm-bridge.md` §1；**本 skill 不自行判层级** |
-| **单双顶层 / active-passive / 是否建 RAL / 覆盖率目标** | `writing-hdl` 的决策门，本 skill 提选项 |
+| **DV 任务闭环（调用方已给出需求授权）** | 本 skill 的 [references/dv-flow.md](references/dv-flow.md)。需求授权和最终签核由调用方给出；本 skill 不自行补。缺则停下来向调用方要。任务若处在 `writing-hdl` 流程中，签核记录再交给其完成门 |
+| **需要签核，但没有走 DV 闭环** | 向调用方要签核。任务若处在 `writing-hdl` 流程中，签核记录交给其完成门。本 skill 不自行签核 |
+| **层级判定（模块级 or IP 级）/ 偏离默认形态** | 调用方已给出则沿用；未给出则停下来问调用方。本 skill 不自行判层级 |
+| **单双顶层 / DUT 连接 / active-passive / 是否建 RAL / 覆盖率目标与 waiver 责任人** | 本 skill 的决策门。调用方已给出则沿用；未给出则停下来问调用方。本 skill 提选项，不自行拍板 |
 | **环境跑不起来 / 行为异常后的根因定位** | `hdl-debug`；本 skill 只提供 UVM 侧排查顺序（messaging-debug.md §5）。DV 闭环里的 Debug Engineer 也只做这一侧 |
 | **构建、跑 case、覆盖率、回归** | **本 skill 自包含**：`scripts/uvm_run.py` + `references/run-and-evidence.md`；不依赖其它 skill 的 runner |
 | **UVM 环境的架构、组件、sequence、scoreboard、RAL、覆盖率、规范** | 本 skill |
@@ -43,11 +43,11 @@ description: "Use for IP-level, subassembly or SoC verification environments bui
 ## 六步工作流
 
 **输入是三个冻结基线**：已 **`SPEC_APPROVED`** 的 spec + 已 **`CASELIST_APPROVED`/`FROZEN`** 的 verify_caselist（vplan）+ design-intent（`实现路径` 列来源）。  
-vplan **不得**在 `SPEC_APPROVED` 之前起草；顺序见 [vplan.md](references/vplan.md) §1 与 `writing-hdl` 门链。**本 skill 不自行决定有哪些 case**——把每一行落成 test / sequence / coverpoint，并对孤儿负责（[vplan.md](references/vplan.md) §6）。清单未冻结就写激励 = 让 API 反定义验证目标；`实现路径` 缺失时跑绿的可能是老路径。
+vplan **不得**在 `SPEC_APPROVED` 之前起草；顺序见 [vplan.md](references/vplan.md) §1。**本 skill 不自行决定有哪些 case**，也不自行补 `CASELIST_APPROVED`——把每一行落成 test / sequence / coverpoint，并对孤儿负责（[vplan.md](references/vplan.md) §6）。调用方已经给出的冻结清单直接沿用；没给出则停下来向调用方要，不默认已经批准。清单未冻结就写激励 = 让 API 反定义验证目标；`实现路径` 缺失时跑绿的可能是老路径。
 
 | 步 | 动作 | 交付物 | 详 |
 | --- | --- | --- | --- |
-| 1 定架构 | 选单/双顶层、块级 or 集成级、agent 主被动、DUT 连接方式（虚接口 / 抽象-具体类） | 一张层次图 + 连接表 | `architecture.md` |
+| 1 定架构 | 沿用调用方已给出的单/双顶层、块级 or 集成级、agent 主被动、DUT 连接方式（虚接口 / 抽象-具体类）；未给出则停下来问调用方 | 一张层次图 + 连接表 | `architecture.md` |
 | 2 建骨架 | 一类一文件 → `*_pkg.sv` 聚合 → item/cfg/driver/monitor/agent/env/test | 可编译的空环境（能跑通 build/connect） | `components.md`、`templates/` |
 | 3 写激励 | 定 use model（单向/双向/流水/乱序）→ 虚 sequence 协调 → 仲裁与 lock 策略 → 与 vplan 双向映射 | sequence 族 + 无孤儿的映射 | `sequences.md`、`vplan.md` |
 | 4 建检查 | predictor + comparator + coverage 绑定 vplan 的 `覆盖点` 列（spec 检查点的投影） | scoreboard + covergroup | `analysis-coverage.md` |
@@ -56,25 +56,27 @@ vplan **不得**在 `SPEC_APPROVED` 之前起草；顺序见 [vplan.md](referenc
 
 ## DV 任务闭环
 
-验证工程师给出需求、测试目标和授权范围之后，按 [references/dv-flow.md](references/dv-flow.md) 执行。没有授权单，不进入闭环。
+调用方给出需求、测试目标和授权范围之后，按 [references/dv-flow.md](references/dv-flow.md) 执行。没有授权单，不进入闭环。缺这些时停下来向调用方要，不默认已经批准。
 
-- 需求授权、最终签核由验证工程师完成。DV Manager 和 Review Engineer 不能代签。
+- 需求授权、最终签核由调用方给出。本 skill、DV Manager 和 Review Engineer 都不能代补、代签。
 - 已有失败任务从 Debug Engineer 进入。没有失败任务的首轮不强制从 Debug Engineer 开始。
 - Review Engineer 只审失败根因。Case Engineer 改完环境后、仿真前，仍跑 `uvm_review.py --strict`。
 - 仿真失败回到 Debug Engineer。达到授权中的迭代上限后出报告，不自动加轮。上限未写时为 2。
-- 新 case 必须再次 `CASELIST_APPROVED`。Spec Analyzer 不接管 `hdl-spec`。
+- 新 case 必须再次得到调用方的 `CASELIST_APPROVED`。本 skill 不自行补这次批准。Spec Analyzer 不接管 `hdl-spec`。
 - `TOOL=none` 只能记为无法继续，不能签核为通过。
 - 记录默认写在 `build/uvm/dv/<task-id>/`。本 skill 不新增流程脚本。
 
-## 决策门（必须问用户，不得自行决定）
+## 决策门（调用方给出则沿用，未给出则问调用方）
 
-这些门由 `writing-hdl` 的 `references/decision-gates.md` 记录（含决策编号）；独立使用本 skill 时仍须逐条问用户，结果写进 spec/decisions。
+调用方可以是人，也可以是上层 agent。嵌入用法和独立用法相同：调用方已经给出的决定直接沿用；没给出才停下来问调用方。本 skill 仍不自行拍板未给出的决定。已给出的决定留在调用方可核对的记录里。
 
-- **单顶层 vs 双顶层**：要不要 emulation/加速、要不要跨项目复用 VIP。默认双顶层。
-- **DUT 连接方式**：虚接口（主流，仿真+加速都行）vs 抽象-具体类（**仅仿真**，不能用于加速/emulation）。
-- **agent 主被动**：DUT 侧接口若无激励需求必须 `UVM_PASSIVE`，省掉 driver/sequencer。
-- **是否建 RAL**：有 CSR 就必须建；否则寄存器一致性没有证据。
-- **覆盖率目标与 waiver 责任人**：无 owner 的覆盖率数字不可采信。
+- **单顶层 vs 双顶层**：要不要 emulation/加速、要不要跨项目复用 VIP。默认双顶层。调用方已选定则沿用。
+- **DUT 连接方式**：虚接口（主流，仿真+加速都行）vs 抽象-具体类（**仅仿真**，不能用于加速/emulation）。调用方已选定则沿用。
+- **agent 主被动**：DUT 侧接口若无激励需求必须 `UVM_PASSIVE`，省掉 driver/sequencer。调用方已给出该接口是否需要激励、或已指定主被动，则沿用并套用这条硬规则。
+- **是否建 RAL**：有 CSR 就必须建；否则寄存器一致性没有证据。调用方或 spec 已写明有无 CSR，或已指定建不建 RAL，则沿用并套用这条硬规则。
+- **覆盖率目标与 waiver 责任人**：无 owner 的覆盖率数字不可采信。调用方已给出则沿用。
+
+需求授权、最终签核、`CASELIST_APPROVED` 不能由本 skill 自己补。调用方已经给出则沿用；没给出则停下来向调用方要，不默认已经批准。
 
 ## 证据等级
 

@@ -4,7 +4,7 @@
 
 ## 做
 
-1. 只接受已 `CASELIST_APPROVED`/`FROZEN` 的 vplan 行，或验证工程师再次批准并完成 `vplan.md` §9 变更传播后的行。
+1. 只接受已 `CASELIST_APPROVED`/`FROZEN` 的 vplan 行，或调用方再次批准并完成 `vplan.md` §9 变更传播后的行。调用方已经给出的批准直接沿用；没给出则停下来向调用方要。
 2. 按行实现责任 test、sequence、scoreboard 检查和 coverpoint，并做 vplan 双向映射。一行只对应一个责任 test。
 3. 激励只用 `sequence.start(sequencer)` 与 `start_item()` / `finish_item()`。不用 sequence library，不用 `default_sequence`。
 4. 配置只走 `uvm_config_db` 和配置对象，scope 写具体路径，不用 `"*"` 通配。
