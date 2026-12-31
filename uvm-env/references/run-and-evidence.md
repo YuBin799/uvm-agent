@@ -90,7 +90,7 @@ python <skill>/scripts/uvm_run.py check --log <log> --json
 | 挂死 / 超时 | 仿真不结束、无新日志 | 查 objection 是否没人 drop、`phase_ready_to_end` 是否死循环；先看 phase trace |
 | 覆盖率不涨 | 报告 0% 或某 coverpoint 恒 0 | 查 `sample()` 是否真被调用、covergroup 是否在有效时刻采样 |
 
-排查顺序与消息控制（verbosity、report catcher、断点式 `uvm_info` 插桩）见 [messaging-debug.md](messaging-debug.md) §5；失败后的**根因定位**不在本 skill 的职责内——本 skill 只给 UVM 侧的排查顺序，跨到 RTL 语义问题交 `hdl-debug`。
+排查顺序与消息控制（verbosity、report catcher、断点式 `uvm_info` 插桩）见 [messaging-debug.md](messaging-debug.md) §5。使用本 skill 时，debug 只走该节；DV 闭环里再走 Debug Engineer。UVM 侧排查由本 skill 完成。跨到 RTL 语义、DUT 波形或时序根因时，可交 `hdl-debug`。本仓库没有该 skill 时，写明 RTL 根因未在本 skill 内完成。
 
 ## 5. 覆盖率与 waiver
 

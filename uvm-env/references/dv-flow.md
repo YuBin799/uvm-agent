@@ -12,7 +12,7 @@
 
 1. 调用方已经提交需求、测试目标和授权范围，记录在任务目录的 `intake.md`。已经给出的授权直接沿用；没给出则停下来向调用方要，不默认已经批准。
 2. 调用方加载了本 skill，并按本文执行。
-3. 任务属于 IP 级及以上的 UVM 环境。模块级 directed tb 仍走 `hdl-verify`。
+3. 任务属于本 skill 覆盖的 IP 级及以上 UVM 环境。模块级或 directed tb 若不属于本 skill，本 skill 不处理，交给调用方决定下一步。
 
 没有授权单时，其它 skill 可以继续做原有的环境评审或单次 `uvm_run.py`，但不得进入本闭环，也不得签核。
 
@@ -56,6 +56,7 @@
    没有失败任务时，不强制从 Debug Engineer 开始。Manager 按计划进入 Spec Analyzer / Case Engineer，或在环境与用例已经具备时直接进入 EDA Tools。
 
 4. **Debug Engineer 做失败分析，Review Engineer 独立评审根因。**  
+   使用本 skill 时，debug 只走 [messaging-debug.md](messaging-debug.md) 和 Debug Engineer。  
    Debug 只写 `debug.md`，不改代码。Review 只写 `review.md`，不改分析原文，也不改环境。  
    同一份失败分析默认只评一次。评审不通过就进入第 6 步，不在评审环节里自行重做分析。
 
@@ -84,9 +85,8 @@
    报告不是签核。
 
 9. **调用方确认结果并最终签核。**  
-   调用方填写 `signoff.md`。本 skill、DV Manager 和 Review Engineer 都不能代签，也不自行补签核。缺签核时停下来向调用方要。  
-   `TOOL=none` 只能签「无法继续」，不能签核为通过。  
-   若该任务本身处在 `writing-hdl` 流程中，把这份签核记录交给该流程的完成门。
+   调用方填写 `signoff.md`。调用方可以是人，也可以是上层 agent。本 skill、DV Manager 和 Review Engineer 都不能代签，也不自行补签核。缺签核时停下来向调用方要。  
+   `TOOL=none` 只能签「无法继续」，不能签核为通过。
 
 ## 4. 迭代怎么计数
 
@@ -125,4 +125,4 @@ DV 闭环决定何时调用其中哪一步。
 - 不使用 sequence library、`default_sequence`、`config_db` 通配 scope、单顶层默认值。
 - 不把默认覆盖率百分比写进本流程。覆盖率目标仍由调用方按 coverpoint 给出。已经给出则沿用；没给出则停下来向调用方要。
 - 不用哨兵字符串判定通过。
-- Debug Engineer 不改 RTL，也不把 RTL 行号修复写成已完成根因。确认是 DUT 行为问题时，交给 `hdl-debug`。
+- Debug Engineer 不改 RTL，也不把 RTL 行号修复写成已完成根因。确认是 DUT 行为问题时，交给 `hdl-debug`。本仓库没有该 skill 时，记录里写明 RTL 根因未在本 skill 内完成。

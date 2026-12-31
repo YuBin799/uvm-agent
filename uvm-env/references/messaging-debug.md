@@ -83,7 +83,7 @@ uvm_report_cb::add(null, c);      // null = 全局；也可挂到某个组件
 
 ## 5. UVM 侧排查顺序（与 `hdl-debug` 分工）
 
-本 skill 只做"UVM 环境自身"的定位；DUT 行为/波形/时序根因交 `hdl-debug`。
+使用本 skill 时，debug 只走本节；DV 闭环里再走 Debug Engineer。本 skill 做"UVM 环境自身"的定位。DUT 行为/波形/时序根因可交 `hdl-debug`。本仓库没有该 skill 时，写明 RTL 根因未在本 skill 内完成。
 
 | 症状 | 先查 | 再看 |
 | --- | --- | --- |

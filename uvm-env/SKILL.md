@@ -13,21 +13,21 @@ description: "Use for IP-level, subassembly or SoC verification environments bui
 
 ## 路由防护（routing guard）
 
-本 skill 是 `writing-hdl` 流程里的**第六个 specialist**：\*\*IP 级及以上（形态 B）\*\*时，它拥有「环境架构与实现纪律」的全部正文；**模块级默认不走本 skill**（走 `hdl-verify` 的 directed tb 四步环）。
-本 skill 的决策门见下文「决策门」。调用方已经给出的决定直接沿用；没给出才停下来问调用方。调用方可以是人，也可以是上层 agent。本 skill 只提选项、给建议，不自行拍板未给出的决定。任务若处在 `writing-hdl` 流程中，完成门仍由该流程处理。验证证据链由本 skill 自己定义，见下文「证据等级」。
+本 skill 覆盖 **IP 级及以上** 的 UVM 验证环境，拥有「环境架构与实现纪律」的全部正文。模块级或 directed tb 若不属于本 skill，本 skill 不处理，交给调用方决定下一步。
+本 skill 的决策门见下文「决策门」。调用方已经给出的决定直接沿用；没给出才停下来问调用方。调用方可以是人，也可以是上层 agent。本 skill 只提选项、给建议，不自行拍板未给出的决定。签核和完成留给调用方。验证证据链由本 skill 自己定义，见下文「证据等级」。
 
 | 任务 | 去哪儿 |
 | --- | --- |
-| **新建 RTL / 改接口** | `writing-hdl`，本 skill 不复制它的 decision gate |
-| **DV 任务闭环（调用方已给出需求授权）** | 本 skill 的 [references/dv-flow.md](references/dv-flow.md)。需求授权和最终签核由调用方给出；本 skill 不自行补。缺则停下来向调用方要。任务若处在 `writing-hdl` 流程中，签核记录再交给其完成门 |
-| **需要签核，但没有走 DV 闭环** | 向调用方要签核。任务若处在 `writing-hdl` 流程中，签核记录交给其完成门。本 skill 不自行签核 |
+| **新建 RTL / 改接口** | 本 skill 不处理。交给调用方决定下一步 |
+| **DV 任务闭环（调用方已给出需求授权）** | 本 skill 的 [references/dv-flow.md](references/dv-flow.md)。需求授权和最终签核由调用方给出；本 skill 不自行补。缺则停下来向调用方要 |
+| **需要签核，但没有走 DV 闭环** | 向调用方要签核。本 skill 不自行签核 |
 | **层级判定（模块级 or IP 级）/ 偏离默认形态** | 调用方已给出则沿用；未给出则停下来问调用方。本 skill 不自行判层级 |
 | **单双顶层 / DUT 连接 / active-passive / 是否建 RAL / 覆盖率目标与 waiver 责任人** | 本 skill 的决策门。调用方已给出则沿用；未给出则停下来问调用方。本 skill 提选项，不自行拍板 |
-| **环境跑不起来 / 行为异常后的根因定位** | `hdl-debug`；本 skill 只提供 UVM 侧排查顺序（messaging-debug.md §5）。DV 闭环里的 Debug Engineer 也只做这一侧 |
+| **环境跑不起来 / 行为异常后的 debug** | 使用本 skill 时，debug 只走 [references/messaging-debug.md](references/messaging-debug.md) 和 DV 闭环的 [Debug Engineer](references/roles/debug-engineer.md)。本 skill 做 UVM 侧排查。确认是 DUT 行为、波形或时序根因时，可交给 `hdl-debug`；本仓库没有该 skill 时，写明 RTL 根因未在本 skill 内完成 |
 | **构建、跑 case、覆盖率、回归** | **本 skill 自包含**：`scripts/uvm_run.py` + `references/run-and-evidence.md`；不依赖其它 skill 的 runner |
 | **UVM 环境的架构、组件、sequence、scoreboard、RAL、覆盖率、规范** | 本 skill |
-| **模块级验证（单模块、端口信号级、无事务层）** | 不用本 skill：`hdl-verify` 的 directed tb 更便宜；确有协议合规需求时按 gate 提请升级 |
-| **形态 A 的 lint / directed tb / golden model** | `hdl-verify`。两边**无交集**：那边不跑 UVM，本 skill 不跑 directed tb |
+| **模块级验证（单模块、端口信号级、无事务层）** | 本 skill 不处理。交给调用方决定下一步 |
+| **lint / directed tb / golden model** | 若不属于本 skill：本 skill 不处理，交给调用方决定下一步。本 skill 不跑 directed tb |
 
 ## 六条铁律
 
@@ -80,7 +80,7 @@ vplan **不得**在 `SPEC_APPROVED` 之前起草；顺序见 [vplan.md](referenc
 
 ## 证据等级
 
-本 skill 使用自己的验证证据链。五级都由本 skill 产出：`[static]`，以及第 6 步的 `[build]` / `[sim]` / `[cov]` / `[regress]`。`[regress]` **单独列为一级**。后一级不能代替前一级。`[lint]` 属形态 A 的 RTL 侧，不在本 skill 范围。
+本 skill 使用自己的验证证据链。五级都由本 skill 产出：`[static]`，以及第 6 步的 `[build]` / `[sim]` / `[cov]` / `[regress]`。`[regress]` **单独列为一级**。后一级不能代替前一级。`[lint]` 属 RTL 侧，不在本 skill 范围。
 
 | 等级 | 来源 | 能证明 | 不能证明 |
 | --- | --- | --- | --- |

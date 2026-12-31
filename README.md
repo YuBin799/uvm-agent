@@ -16,4 +16,4 @@ Load [`uvm-env/SKILL.md`](uvm-env/SKILL.md). Cursor also discovers it via `.curs
 
 Steps 2 and 3 remain available on their own. They are not the DV task loop.
 
-This skill is the sixth `writing-hdl` specialist for IP-level and above UVM environments. Module-level directed testbenches stay with `hdl-verify`.
+This skill covers IP-level and above UVM environments. When it is used, debugging follows this skill's `messaging-debug.md` and the DV-loop Debug Engineer. Module-level work or directed testbenches outside this skill are left to the caller to decide the next step. Sign-off stays with the caller. The caller may be a person or a parent agent.

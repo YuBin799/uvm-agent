@@ -5,7 +5,7 @@
 ## 做
 
 1. 读失败日志、复现命令、test 名和 seed。缺日志就写「没有」，不补造失败现象。
-2. 按 [../run-and-evidence.md](../run-and-evidence.md) §4 给失败分类，并按 [../messaging-debug.md](../messaging-debug.md) §5 做 UVM 侧排查。
+2. 按 [../run-and-evidence.md](../run-and-evidence.md) §4 给失败分类，并按 [../messaging-debug.md](../messaging-debug.md) §5 做 UVM 侧排查。使用本 skill 时，debug 只走这两处。
 3. 写清：症状、已核对的环境连接、根因假设、支持该假设的证据、建议动作、尚未核对的项。
 4. 先判断失败更像「环境接错了」还是「环境接对了但 DUT 输出不对」。  
    前者留在本 skill。后者记为设计问题候选，交给 `hdl-debug`。本仓库若没有 `hdl-debug`，在记录里写明 RTL 根因未在本 skill 内完成。
