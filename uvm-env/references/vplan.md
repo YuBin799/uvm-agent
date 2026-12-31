@@ -21,7 +21,7 @@
 | 项 | 规定 |
 | --- | --- |
 | 输入 | **已 `SPEC_APPROVED` 的** design-spec + 已接受 F + 冲突全 `CLOSED` + **design-intent**（`实现路径` 列来源）。spec 未批不得起稿 |
-| 产出者 | `hdl-spec` 在 `SPEC_APPROVED` 后出 `DRAFT`；用户 `CASELIST_APPROVED` 时转 `FROZEN`；`uvm-env` 只消费，**不自行决定有哪些 case** |
+| 产出者 | `hdl-spec` 在 `SPEC_APPROVED` 后出 `DRAFT`；用户 `CASELIST_APPROVED` 时转 `FROZEN`；`uvm-env` 只消费，**不自行决定有哪些 case**。DV 闭环里的 Spec Analyzer 只对照规格和清单、指出缺口，不接管 `hdl-spec` 的起草 |
 | 冻结点 | `FROZEN` 需元数据齐全 + `spec_rev` 已写 + **每行 `实现路径` 已从 design-intent 填好**。**只有 `FROZEN`/`CASELIST_APPROVED` 才允许写激励**；`DRAFT` 阶段动 sequence，等于让 API 反过来定义验证目标 |
 | 冻结顺序 | 先有已批 design-intent（含路径），再填 `实现路径` 列并请 `CASELIST_APPROVED`。先冻结空列再补 = 改冻结件，禁止 |
 | 存放 | `04_phase_spec_verify-caselist.md`（或项目约定的 vplan 路径）。**不得塞进 spec 正文** |
@@ -146,7 +146,7 @@ RETIRED  场景作废：保留一行 + 理由，不删
 
 - `STALE` 只在 `FROZEN` 清单上成立：`DRAFT` 阶段 spec 还在改，谈"过期"没有意义。
 - spec 改了某条款语义，而该行 `spec 条款` 仍指向旧 `spec_rev` → 该行**自动** `STALE`。
-- `STALE` 行**即使回归全绿也不得签核**。清单看起来没变、回归也绿，但验证目标已不是原来那个——这是最危险的假绿，因为它不留痕迹。
+- `STALE` 行**即使回归全绿也不得签核**。清单看起来没变、回归也绿，但验证目标已不是原来那个——这是最危险的假绿，因为它不留痕迹。DV Manager 判定任务目标时同样不得把 `STALE` 行算作达成。
 - 三种处理都必须留痕：原地刷 `spec_rev`（判据未变）/ 重写 `意图` 与 `pass 判据`（留 diff）/ 转 `RETIRED`。
 - `RETIRED` 行**不删**，留一行说明为什么不再验。删掉会让后来的人以为这是漏测，再补一条重复 case 把成本付第二遍。
 
@@ -157,6 +157,8 @@ spec 修订 → vplan 受影响行 → 环境改动面积 → 归口（§8 exten
 本文件只规定清单侧的落点：受影响行必须逐行标出 **失效 / 需新增 / 判据重写 / 不受影响**；**集合为空也要落一份带 **`spec_rev`** 的"无影响"记录**——空 diff 本身是证据，否则无法区分"评估过"和"忘了评估"。
 
 `实现路径` 列随之进入 diff：条款改了而路径没变，要写明为什么；路径变了则该行 `实现路径` 必须同步改——否则收证时核对的是老路径，新逻辑零覆盖而覆盖率仍给假命中（L2 及以上由 `workflow.md` §9.3 强制要求实现/数据流表 diff）。
+
+DV 闭环里若 Manager 判定需要补充验证，新 case 或改写行必须再次获得用户 `CASELIST_APPROVED`，并按本节传播。批准之前，Case Engineer 不得实现这些行。
 
 ## 10. 交付视图（七列评审表）
 

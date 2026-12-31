@@ -8,6 +8,7 @@ description: "Use for IP-level, subassembly or SoC verification environments bui
 一套可直接执行的 UVM 验证环境工程规范，用于**建 / 改 / 审 / 查** UVM 环境。
 
 本 skill 管「**验证环境的设计与实现纪律**」：顶层结构、组件职责、sequence 使用模型、检查机制、结束判据、RAL、覆盖率、编码规范。
+验证工程师授权之后，还可以按 [references/dv-flow.md](references/dv-flow.md) 执行任务闭环。闭环是外层编排，不改上述纪律。
 **不管** RTL 编码、综合、仿真器崩溃定位。
 
 ## 路由防护（routing guard）
@@ -17,10 +18,12 @@ description: "Use for IP-level, subassembly or SoC verification environments bui
 
 | 任务 | 去哪儿 |
 | --- | --- |
-| **新建 RTL / 改接口 / 需要签核** | `writing-hdl`，本 skill 不复制它的 decision gate |
+| **新建 RTL / 改接口** | `writing-hdl`，本 skill 不复制它的 decision gate |
+| **DV 任务闭环（已有验证工程师授权）** | 本 skill 的 [references/dv-flow.md](references/dv-flow.md)。需求授权和最终签核由验证工程师完成；任务若处在 `writing-hdl` 流程中，签核记录再交给其完成门 |
+| **需要签核，但没有走 DV 闭环** | `writing-hdl`，本 skill 不复制它的 decision gate |
 | **层级判定（模块级 or IP 级）/ 偏离默认形态** | `writing-hdl` 的 decision-gates，判据见 `uvm-bridge.md` §1；**本 skill 不自行判层级** |
 | **单双顶层 / active-passive / 是否建 RAL / 覆盖率目标** | `writing-hdl` 的决策门，本 skill 提选项 |
-| **环境跑不起来 / 行为异常后的根因定位** | `hdl-debug`；本 skill 只提供 UVM 侧排查顺序（messaging-debug.md §5） |
+| **环境跑不起来 / 行为异常后的根因定位** | `hdl-debug`；本 skill 只提供 UVM 侧排查顺序（messaging-debug.md §5）。DV 闭环里的 Debug Engineer 也只做这一侧 |
 | **构建、跑 case、覆盖率、回归** | **本 skill 自包含**：`scripts/uvm_run.py` + `references/run-and-evidence.md`；不依赖其它 skill 的 runner |
 | **UVM 环境的架构、组件、sequence、scoreboard、RAL、覆盖率、规范** | 本 skill |
 | **模块级验证（单模块、端口信号级、无事务层）** | 不用本 skill：`hdl-verify` 的 directed tb 更便宜；确有协议合规需求时按 gate 提请升级 |
@@ -50,6 +53,18 @@ vplan **不得**在 `SPEC_APPROVED` 之前起草；顺序见 [vplan.md](referenc
 | 4 建检查 | predictor + comparator + coverage 绑定 vplan 的 `覆盖点` 列（spec 检查点的投影） | scoreboard + covergroup | `analysis-coverage.md` |
 | 5 收口 | objection 与超时、RAL 一致性 | 可正常结束的 case | `end-of-test.md`、`ral.md` |
 | 6 跑与收证 | 编译 → elaborate → 单 case → 覆盖率 → 回归（多 test × 多 seed，test 取自 vplan 的 `入回归` 列）→ vplan 对账 | case 日志 + 覆盖率报告 + waiver 表 + 回归汇总 + vplan 状态更新 | `run-and-evidence.md`、`vplan.md`、`scripts/uvm_run.py` |
+
+## DV 任务闭环
+
+验证工程师给出需求、测试目标和授权范围之后，按 [references/dv-flow.md](references/dv-flow.md) 执行。没有授权单，不进入闭环。
+
+- 需求授权、最终签核由验证工程师完成。DV Manager 和 Review Engineer 不能代签。
+- 已有失败任务从 Debug Engineer 进入。没有失败任务的首轮不强制从 Debug Engineer 开始。
+- Review Engineer 只审失败根因。Case Engineer 改完环境后、仿真前，仍跑 `uvm_review.py --strict`。
+- 仿真失败回到 Debug Engineer。达到授权中的迭代上限后出报告，不自动加轮。上限未写时为 2。
+- 新 case 必须再次 `CASELIST_APPROVED`。Spec Analyzer 不接管 `hdl-spec`。
+- `TOOL=none` 只能记为无法继续，不能签核为通过。
+- 记录默认写在 `build/uvm/dv/<task-id>/`。本 skill 不新增流程脚本。
 
 ## 决策门（必须问用户，不得自行决定）
 
@@ -152,3 +167,6 @@ python <skill>/scripts/uvm_run.py regress --cmd "<仿真命令>" --tests smoke,r
 | [references/run-and-evidence.md](references/run-and-evidence.md) | **运行与证据**：六步运行环、UVM 判据、失败分类、覆盖率与 waiver、回归矩阵、反模式 |
 | [scripts/uvm_review.py](scripts/uvm_review.py) | 静态扫描环境代码命中上述反模式（`--strict` 有命中即非零退出） |
 | [scripts/uvm_run.py](scripts/uvm_run.py) | **运行驱动**：`build` / `run` / `check` / `regress`；按 UVM report summary 判定，不依赖哨兵字符串 |
+| [references/dv-flow.md](references/dv-flow.md) | **DV 任务闭环**：授权后的 9 步、失败再入、迭代上限、记录目录 |
+| [references/roles/](references/roles) | DV Manager、Debug Engineer、Review Engineer、Spec Analyzer、Case Engineer、EDA Tools |
+| [templates/dv-intake.md](templates/dv-intake.md) 等 | 授权、失败分析、根因评审、判定、报告、签核的记录模板 |

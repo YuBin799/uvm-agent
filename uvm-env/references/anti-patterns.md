@@ -5,6 +5,10 @@
 每条给出：**症状 → 为什么错 → 正确做法**。
 第 6 节是可直接勾选的评审清单。
 
+这份清单和 `scripts/uvm_review.py` 评审的是**环境代码**是否符合本 skill 的纪律。
+DV 闭环里 Review Engineer 做的是**失败根因**的独立复核，见 [dv-flow.md](dv-flow.md)。
+静态扫描通过，不能代替根因评审；根因评审通过，也不能代替 Case Engineer 改完环境后的 `uvm_review.py --strict`。
+
 ---
 
 ## 1. 配置与 factory
@@ -77,6 +81,8 @@
 | 用 catcher 静默 error | 真问题被吞 | 降级要留前缀并登记 waiver |
 
 ## 6. 评审清单（逐条勾）
+
+本节用于环境静态评审。DV 任务中，Case Engineer 改完环境之后、EDA 之前执行 `uvm_review.py --strict`，并按本节核对未覆盖的人工项。
 
 **架构**
 

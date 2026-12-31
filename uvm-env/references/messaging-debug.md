@@ -98,6 +98,8 @@ uvm_report_cb::add(null, c);      // null = 全局；也可挂到某个组件
 
 **边界**：确认是"环境接错了"→ 本 skill；确认是"环境接对了但 DUT 输出不对"→ `hdl-debug`。
 
+DV 闭环中的 Debug Engineer 只使用本节和 [run-and-evidence.md](run-and-evidence.md) §4。它不改 RTL，也不把 RTL 修改建议写成已完成的根因。DUT 行为、波形和时序根因仍交 `hdl-debug`。本仓库没有该 skill 时，任务报告写明 RTL 根因未在本 skill 内完成。
+
 ---
 
 ## 6. 日志与可复现

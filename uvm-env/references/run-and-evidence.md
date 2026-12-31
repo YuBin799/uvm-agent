@@ -22,6 +22,15 @@
 
 第 3 步与第 4 步**不可互相替代**：`UVM_ERROR=0` 只说明“没报错”，不说明“激励打到点上”；覆盖率达标也不说明“比对正确”。
 
+## 1.1 DV 闭环里的 EDA 步
+
+任务闭环见 [dv-flow.md](dv-flow.md)。EDA 步只调用本文的命令和 `scripts/uvm_run.py`，不另设判据。
+
+- 进入条件：根因评审已通过；若 Case Engineer 改过环境，`uvm_review.py --strict` 也已通过。没有失败任务时，DV Manager 可以按计划直接跑已有环境。
+- 仿真失败：回到 Debug Engineer。已达到授权中的迭代上限时，不再回去，由 DV Manager 出报告。
+- 退出码 `2`（`TOOL=none`）：记为无法继续，不得当通过，也不能签核为通过。
+- 日志仍写在 `build/uvm/logs/`。任务记录默认在 `build/uvm/dv/<task-id>/`，只引用日志，不改写判定。
+
 ## 2. 判据（唯一口径）
 
 通过 = 下面三条同时成立：

@@ -11,5 +11,9 @@ Load [`uvm-env/SKILL.md`](uvm-env/SKILL.md). Cursor also discovers it via `.curs
    `python uvm-env/scripts/uvm_review.py <proj>/tb --strict`
 3. Build, run, check, or regress:
    `python uvm-env/scripts/uvm_run.py --help`
+4. Run the DV task loop only after the verification engineer has given the requirement, the test goal, and the authorization scope:
+   follow `uvm-env/references/dv-flow.md`. Final sign-off stays with the verification engineer.
+
+Steps 2 and 3 remain available on their own. They are not the DV task loop.
 
 This skill is the sixth `writing-hdl` specialist for IP-level and above UVM environments. Module-level directed testbenches stay with `hdl-verify`.
