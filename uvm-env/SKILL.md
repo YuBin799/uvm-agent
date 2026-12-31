@@ -14,7 +14,7 @@ description: "Use for IP-level, subassembly or SoC verification environments bui
 ## 路由防护（routing guard）
 
 本 skill 是 `writing-hdl` 流程里的**第六个 specialist**：\*\*IP 级及以上（形态 B）\*\*时，它拥有「环境架构与实现纪律」的全部正文；**模块级默认不走本 skill**（走 `hdl-verify` 的 directed tb 四步环）。
-**decision gates / completion gate / 证据模型只在 **`writing-hdl`（交接契约见其 `references/uvm-bridge.md`），本 skill 只提选项、给建议，不替用户拍板。
+**decision gates / completion gate 只在 **`writing-hdl`（交接契约见其 `references/uvm-bridge.md`），本 skill 只提选项、给建议，不替用户拍板。验证证据链由本 skill 自己定义，见下文「证据等级」。
 
 | 任务 | 去哪儿 |
 | --- | --- |
@@ -78,18 +78,19 @@ vplan **不得**在 `SPEC_APPROVED` 之前起草；顺序见 [vplan.md](referenc
 
 ## 证据等级
 
-与 `writing-hdl/references/evidence.md` 同一套模型：`[build]` / `[sim]` / `[cov]` / `[regress]` **全部由本 skill 产出**（第 6 步）；`[regress]` 是多次 `[sim]` 的聚合，不构成新等级。`[lint]` 属形态 A 的 RTL 侧，不在本 skill 范围。
+本 skill 使用自己的验证证据链。五级都由本 skill 产出：`[static]`，以及第 6 步的 `[build]` / `[sim]` / `[cov]` / `[regress]`。`[regress]` **单独列为一级**。后一级不能代替前一级。`[lint]` 属形态 A 的 RTL 侧，不在本 skill 范围。
 
 | 等级 | 来源 | 能证明 | 不能证明 |
 | --- | --- | --- | --- |
-| `[static]` | 代码阅读 / 结构核对 / `uvm_review.py` 扫描 | 架构、职责、规范符合性 | 任何运行时行为 |
-| `[build]` | 编译通过（UVM 库 + pkg 全部 import + elaborate） | 类型/宏/包结构/层次名正确 | 环境能跑起来 |
-| `[sim]` | 仿真到 0 UVM\_ERROR/FATAL 且 case 正常结束 | 给定激励下的行为 | 未覆盖激励 |
-| `[cov]` | 功能覆盖率报告 + waiver 表 | 覆盖模型命中情况 | 覆盖模型本身是否完备 |
-| `[regress]` | 多 seed / 多 test 批量结果 | 稳定性 | 形式化完备性 |
+| `[static]` | 代码阅读 / `uvm_review.py` 扫描 | 结构和规范符合性 | 能编过、能跑、覆盖或稳定 |
+| `[build]` | 编译和 elaborate | 能编过 | 这一次激励、覆盖率、稳定性 |
+| `[sim]` | case 正常结束，且 `UVM_ERROR`、`UVM_FATAL` 为 0，并且确实跑过 sequence | 这一次激励下的行为 | 未覆盖激励；可签核 |
+| `[cov]` | 功能覆盖率报告 + 有 owner 的 waiver；目标由授权给出，不设默认百分比 | 授权目标下的覆盖命中与缺口认领 | 比对是否正确；模型是否完备 |
+| `[regress]` | 多 test、多 seed | 稳定性 | 形式化完备性；不能代替前面各级 |
 
-- `[build]` 不等于 `[sim]`；`UVM_ERROR==0` 不等于通过（可能一条 sequence 都没跑、coverage 为 0）。
-- 工具缺失、case 未跑、覆盖率未生成时**必须如实说没有**，不得用「应该没问题」代替。
+- 后一级不能代替前一级。`[build]` 不能代替 `[static]`，`[sim]` 不能代替 `[build]`，`[cov]` 不能代替 `[sim]`，`[regress]` 不能代替 `[cov]` 或更前面的级。
+- 通过一条 case 不等于可签核：还要看 vplan 行和覆盖率。`UVM_ERROR==0` 不等于 `[sim]` 成立（可能一条 sequence 都没跑）。
+- `TOOL=none`、未跑 case、未出覆盖率必须写成没有，不能判通过。不得用「应该没问题」代替。
 
 ## 反模式速查（Top 10）
 
